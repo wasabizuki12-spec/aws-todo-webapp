@@ -6,3 +6,6 @@ wget http://ja.wordpress.org/latest-ja.tar.gz ~/
 tar zxvf ~/latest-ja.tar.gz
 cp -r ~/wordpress/* /var/www/html/
 chown apache:apache -R /var/www/html
+
+sudo dnf install -y php-mysqlnd
+sudo systemctl restart httpd
