@@ -1,3 +1,8 @@
 sudo dnf install -y https://dev.mysql.com/get/mysql80-community-release-el9-1.noarch.rpm
 sudo rpm --import https://repo.mysql.com/RPM-GPG-KEY-mysql-2023
 sudo dnf install -y mysql-community-server
+
+wget http://ja.wordpress.org/latest-ja.tar.gz ~/
+tar zxvf ~/latest-ja.tar.gz
+cp -r ~/wordpress/* /var/www/html/
+chown apache:apache -R /var/www/html
