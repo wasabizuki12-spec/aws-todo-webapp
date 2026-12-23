@@ -34,8 +34,82 @@ sudo tee /opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json > /de
 EOF
 
 
+
+
+
+
 sudo /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl \
   -a fetch-config -m ec2 -s \
   -c file:/opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json
 
 sudo systemctl status amazon-cloudwatch-agent
+
+
+
+
+
+
+{
+  "widgets": [
+    {
+      "type": "alarm",
+      "x": 0, "y": 0, "width": 24, "height": 4,
+      "properties": {
+        "title": "アラーム状態",
+        "alarms": [
+          "arn:aws:cloudwatch:ap-northeast-1:959431448750:alarm:highcpu-alarm",
+          "arn:aws:cloudwatch:ap-northeast-1:959431448750:alarm:200-error",
+          "arn:aws:cloudwatch:ap-northeast-1:959431448750:alarm:304-error"
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0, "y": 4, "width": 12, "height": 6,
+      "properties": {
+        "title": "EC2 CPU使用率",
+        "region": "ap-northeast-1",
+        "view": "timeSeries",
+        "stat": "Average",
+        "period": 300,
+        "metrics": [
+          ["AWS/EC2", "CPUUtilization", "InstanceId", "i-xxxxxxxxxxxxxxxxx"]
+        ],
+        "yAxis": { "left": { "min": 0, "max": 100 } },
+        "annotations": {
+          "horizontal": [{ "label": "しきい値 80%", "value": 80 }]
+        }
+      }
+    },
+    {
+      "type": "log",
+      "x": 12, "y": 4, "width": 12, "height": 6,
+      "properties": {
+        "title": "アクセスログ：ステータスコード別件数",
+        "region": "ap-northeast-1",
+        "view": "bar",
+        "query": "SOURCE 'HttpAccessLog' | parse @message / (?<status>[0-9]{3}) [0-9-]+ / | stats count(*) as cnt by status | sort cnt desc"
+      }
+    },
+    {
+      "type": "log",
+      "x": 0, "y": 10, "width": 12, "height": 6,
+      "properties": {
+        "title": "アクセス数の推移（5分ごと）",
+        "region": "ap-northeast-1",
+        "view": "timeSeries",
+        "query": "SOURCE 'HttpAccessLog' | stats count(*) as requests by bin(5m)"
+      }
+    },
+    {
+      "type": "log",
+      "x": 12, "y": 10, "width": 12, "height": 6,
+      "properties": {
+        "title": "Apacheエラーログ（最新50件）",
+        "region": "ap-northeast-1",
+        "view": "table",
+        "query": "SOURCE 'HttpErrorLog' | fields @timestamp, @message | sort @timestamp desc | limit 50"
+      }
+    }
+  ]
+}
